@@ -3,6 +3,33 @@ import Testing
 @testable import TelemetryDeck
 
 struct DefaultSignalPayloadTests {
+    @Test @MainActor
+    func sessionStatisticsAreOmittedWhenDisabled() {
+        let parameters = DefaultSignalPayload.parameters(
+            includingSessionStatistics: false
+        )
+
+        #expect(parameters["TelemetryDeck.Acquisition.firstSessionDate"] == nil)
+        #expect(
+            parameters.keys.allSatisfy {
+                !$0.hasPrefix("TelemetryDeck.Retention.")
+            }
+        )
+    }
+
+    @Test @MainActor
+    func sessionStatisticsRemainWhenEnabled() {
+        let parameters = DefaultSignalPayload.parameters(
+            includingSessionStatistics: true
+        )
+
+        #expect(parameters["TelemetryDeck.Acquisition.firstSessionDate"] != nil)
+        #expect(parameters["TelemetryDeck.Retention.averageSessionSeconds"] != nil)
+        #expect(parameters["TelemetryDeck.Retention.distinctDaysUsed"] != nil)
+        #expect(parameters["TelemetryDeck.Retention.distinctDaysUsedLastMonth"] != nil)
+        #expect(parameters["TelemetryDeck.Retention.totalSessionsCount"] != nil)
+    }
+
     @Test
     func isSimulatorOrTestFlight() {
         print("isSimulatorOrTestFlight", DefaultSignalPayload.isSimulatorOrTestFlight)

@@ -43,6 +43,15 @@ struct SignalPostBody: Codable, Equatable {
 public struct DefaultSignalPayload: Encodable {
     @MainActor
     public static var parameters: [String: String] {
+        self.parameters(
+            includingSessionStatistics:
+                TelemetryManager.initializedTelemetryManager?
+                .configuration.sessionStatsEnabled == true
+        )
+    }
+
+    @MainActor
+    static func parameters(includingSessionStatistics: Bool) -> [String: String] {
         var parameters: [String: String] = [
             // deprecated names
             "platform": Self.platform,
@@ -113,7 +122,7 @@ public struct DefaultSignalPayload: Encodable {
         }
 
         // Pirate Metrics
-        if #available(watchOS 7, *) {
+        if #available(watchOS 7, *), includingSessionStatistics {
             parameters.merge(
                 [
                     "TelemetryDeck.Acquisition.firstSessionDate": SessionManager.shared.firstSessionDate,

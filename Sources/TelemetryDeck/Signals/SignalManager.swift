@@ -121,7 +121,9 @@ final class SignalManager: SignalManageable, @unchecked Sendable {
         // enqueue signal to sending cache
         DispatchQueue.main.async {
             let defaultUserIdentifier = self.defaultUserIdentifier
-            let defaultParameters = DefaultSignalPayload.parameters
+            let defaultParameters = DefaultSignalPayload.parameters(
+                includingSessionStatistics: configuration.sessionStatsEnabled
+            )
 
             DispatchQueue.global(qos: .utility).async {
                 let enrichedMetadata: [String: String] = configuration.metadataEnrichers

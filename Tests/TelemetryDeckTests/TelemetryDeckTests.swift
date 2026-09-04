@@ -330,9 +330,11 @@ private class FakeSignalManager: @preconcurrency SignalManageable {
             .map { $0.enrich(signalType: signalType, for: customUserID, floatValue: floatValue) }
             .reduce([String: String]()) { $0.applying($1) }
 
-        let payload = DefaultSignalPayload.parameters
-            .applying(enrichedMetadata)
-            .applying(parameters)
+        let payload = DefaultSignalPayload.parameters(
+            includingSessionStatistics: configuration.sessionStatsEnabled
+        )
+        .applying(enrichedMetadata)
+        .applying(parameters)
 
         let signalPostBody = SignalPostBody(
             receivedAt: Date(),
